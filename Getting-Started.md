@@ -47,6 +47,20 @@ The cost is paid **once per operation** (not per file), so it stays negligible e
 trees. Power users can set raw parameters instead: `--kdf-mem <MiB>`, `--kdf-time <passes>`,
 `--kdf-lanes <n>`.
 
+## Skipping verification (faster, less safe)
+
+By default MangoSeal verifies the new tree before committing: after building it, every file is
+decrypted and byte-compared against its source. That safety costs a **second crypto pass** over
+all your data, so it roughly doubles the run time. On **seal** or **unseal** you can skip it:
+
+```
+mangoseal seal "C:\path\to\MyFolder" --no-verify
+```
+
+This does one crypto pass per file instead of two (≈ half the time), but the committed tree is
+not cryptographically proven before the original is replaced. Leave verification on unless speed
+is critical and you have backups.
+
 ## Exit codes
 
 For scripting: `0` success · `1` usage/fatal error · `2` operation failed · `3` already in
