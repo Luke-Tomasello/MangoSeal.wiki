@@ -2,6 +2,10 @@
 
 - [Home](Home)
 - [Getting Started](Getting-Started)
+- [Changing a password](Changing-a-Password)
+- [Browsing sealed trees](Browsing-Sealed-Trees)
+- [Extracting files](Extracting-Files)
+- [Verifying sealed trees](Verifying-Sealed-Trees)
 - [Download & Install](Download)
 - [Security Model](Security-Model)
 - [File Formats](File-Formats)
