@@ -3,20 +3,29 @@
 MangoSeal uses only well-established primitives from the .NET base class library (plus the
 Argon2id reference implementation, compiled in from source). No custom ciphers.
 
-## Key derivation: Argon2id
+## Key derivation with Argon2id
 
-Your password is stretched into a 256-bit master key with **Argon2id**, a memory-hard
-key-derivation function designed to resist GPU/ASIC brute-forcing. This runs **once per
-`seal`/`unseal`**, not per file, so even a strong cost is negligible against a whole tree.
+MangoSeal uses Argon2id with a random per-vault salt and the cost parameters
+stored in `mango.db`. V1 derives the master key directly from the password.
+V2 generates a random 256-bit master key and uses the Argon2id result as the
+key-encryption key. MangoSeal uses AES-256-GCM to wrap the master key and
+authenticates the version, KDF parameters, salt, and vault-specific tweak as
+associated data. Each wrap gets a fresh salt and nonce. The v2 reader bounds the
+KDF parameters before allocating memory.
+[Argon2 RFC](https://www.rfc-editor.org/rfc/rfc9106.html),
+[AES-GCM API](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.aesgcm.encrypt?view=net-8.0).
 
-The per-archive cost parameters (memory, passes, lanes) are chosen on `seal` — see
-[`--strength`](Getting-Started#choosing-strength) — and stored in `mango.db`, so `unseal`
-reproduces them automatically. The salt is a random 128 bytes, also in `mango.db`.
+Fast password changes protect the same master key under a new password. Anyone
+who kept the previous key record and knows its password can still recover that
+master key. Rotate the vault key if that access needs to be cut off for the
+current copy. Complete backups remain readable with their original passwords.
+[Cryptomator's explanation of the same tradeoff](https://docs.cryptomator.org/desktop/password-and-recovery-key/).
 
 ## Key hierarchy
 
 ```
-master   = Argon2id(password, salt)                              (once per run)
+v1 master = Argon2id(password, salt)
+v2 master = unwrap(mango.db, Argon2id(password, salt))
 nameKey  = HMAC-SHA256(master, "name-key" || tweak)
 fileKey  = HMAC-SHA256(master, "file-key")
 perFile  = HKDF-SHA256(fileKey, salt = fileSalt,
@@ -52,16 +61,20 @@ itself an encrypted `MS01` file. The sealed tree therefore reveals no names.
 
 ## Transactional safety
 
-MangoSeal never edits your data in place. It:
+Seal, unseal, and key rotation build a separate tree and verify it by default.
+During commit, MangoSeal moves the original aside and promotes the replacement.
+Command-line and desktop conversions use the same read-only preflight. Lock
+checks run before each target builds its working copy. Unseal stages decrypted
+files beside the vault and reports their location if the working copy remains
+after an error.
 
-1. Builds the complete encrypted (or decrypted) tree **out-of-place** in a working directory.
-2. **Cryptographically verifies every file** — decrypts it and compares byte-for-byte.
-3. Commits **atomically** by renaming directories; the original is moved aside, then removed
-   only after the new tree is in place.
+An interrupted rotation can leave the original at its backup path. The
+[password and rotation guide](Changing-a-Password#interrupted-operations)
+describes the recovery case.
 
-Any failure (bad password, a locked file, an I/O error, an interruption) rolls back and leaves
-your original untouched. Before starting, MangoSeal also checks for files locked by other
-processes and names the offending process.
+Fast password changes verify the staged authenticated key record from disk
+before replacing `mango.db`. The file contents and catalogs stay usable with
+their original encryption keys. Each vault in a batch has its own transaction.
 
 ## What is protected — and what is not
 

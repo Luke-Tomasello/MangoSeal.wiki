@@ -1,4 +1,16 @@
-# Extracting files (extract)
+# Exporting files
+
+## Export from the desktop app
+
+Select files, folders, or vault roots in the tree and click **Export**. A selected
+root exports that whole vault. Clear the selection to export all open vaults.
+
+Choose a destination outside the vaults. MangoSeal creates a subfolder for each
+exported vault, preserving the original names and folder structure. If two vaults
+have the same name, the second destination uses a suffix such as `Photos (2)`.
+The exported copies are plaintext. The original vaults stay sealed.
+
+## Command-line extraction
 
 `extract` decrypts selected items **out** of a sealed tree to a destination **outside** the vault.
 The sealed tree is never modified — this is the archiver-style "extract" that leaves the archive

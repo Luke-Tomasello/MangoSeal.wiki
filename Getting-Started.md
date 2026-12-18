@@ -4,10 +4,27 @@
 
 Download the self-contained Windows (x64) build from the
 [Releases](https://github.com/Luke-Tomasello/MangoSeal/releases/latest) page — no .NET
-install required — or [build from source](Download). The program is a single executable,
+install required — or [build from source](Download). The command-line program is a single executable,
 `mangoseal.exe`.
 
+Both the desktop app and the CLI can seal and unseal folders in place. Open sealed
+vaults in the [desktop browser](Browsing-Sealed-Trees#desktop-browser) to browse,
+check, or export copies of files. See [Changing a vault's password](Changing-a-Password)
+for password changes and key rotation.
+
 ## Seal a folder
+
+### In the desktop app
+
+Choose **File → Seal Folder(s)…** and pick a folder or the common parent of
+several folders. When you pick a parent, check the subfolders to seal or choose
+**This whole folder**. **Select All Subfolders** checks the listed subfolders.
+Review the selection, enter the password twice, and choose **Seal in Place**.
+MangoSeal encrypts those folders at their original paths and opens the
+successful vaults as the new browsing set. Canceling before the rewrite
+returns to the previous browser.
+
+### On the command line
 
 ```
 mangoseal seal "C:\path\to\MyFolder"
@@ -19,7 +36,9 @@ The only bare argument is the folder (or a glob). Everything else is a switch, w
 MangoSeal encrypts the folder **in place**: every file's contents are encrypted and every
 file and folder name is replaced by an opaque token. When it finishes, the folder has the
 same shape but none of its names or contents are readable, and a small `mango.db` sits at
-the root (it holds the public salt and the key-derivation settings — never your password).
+the root. V2 vaults store a protected master key there, along with the password
+derivation parameters. New seals use v2. To seal for use with an older MangoSeal
+release, add `--format 1`.
 
 By default MangoSeal prompts for the password without echoing. You can also pass it with
 `--password <value>` or pipe it on stdin (`echo pw | mangoseal unseal <dir>`). The password is
@@ -32,6 +51,24 @@ process list, so the prompt is the safe default.
 > spaces are special too. Use single quotes: `mangoseal seal MyFolder --password '#secret'`.
 
 ## Unseal a folder
+
+### In the desktop app
+
+Open your vaults, then choose **Vault → Unseal in Place…**. Confirm the exact
+folders that will become unencrypted. With several vaults open, the dialog
+preselects your tree selection, and **Select All** explicitly includes all of
+them. Each completed vault leaves the browser. Failed and pending vaults remain
+open.
+
+The desktop preflights every target before writing any of them. It checks the
+folder state and the availability of working and backup paths. Unseal also checks
+the live catalog against the open vault's keys and looks for files added outside
+that catalog. Lock checks run as each target starts. Allow space for a working
+tree beside the largest target. If unseal leaves a working copy after a failure,
+the result shows its path. After an interruption, check for the
+`<vault>.unseal-working` sibling, which can contain decrypted files.
+
+### On the command line
 
 ```
 mangoseal unseal "C:\path\to\MyFolder"
@@ -62,7 +99,7 @@ otherwise be silently discarded. Move them out of the sealed folder, then unseal
 
 ## Sealing, unsealing, or rekeying many folders at once
 
-`seal`, `unseal`, and [`rekey`](Changing-a-Password) accept a **glob** target — a path containing
+`seal`, `unseal`, [`passwd` and `rekey`](Changing-a-Password) accept a **glob** target — a path containing
 `*` or `?` — to work on several folders in one command:
 
 ```
@@ -71,7 +108,7 @@ mangoseal unseal "C:\Vaults\project-*"  # unseal the sealed ones that match
 ```
 
 All the folders share the one password you give. MangoSeal matches only the folders that make
-sense for the verb — `seal` the **plain** folders, `unseal`/`rekey` the **sealed** vaults — and
+sense for the verb — `seal` the **plain** folders, the other commands the **sealed** vaults — and
 **skips** (with a note) anything already in the target state; a **damaged** vault is reported and
 left alone.
 

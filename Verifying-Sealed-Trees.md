@@ -1,7 +1,23 @@
-# Verifying sealed trees (test)
+# Verifying sealed trees
 
-`test` checks that a sealed tree is intact and readable **without extracting anything** — the same
-idea as the **Test** command in WinRAR or 7-Zip. It never writes to disk.
+## Desktop integrity check
+
+**Check** runs a quick structural check. Choose **Full Integrity Check** from
+the drop-down to authenticate the encrypted contents.
+
+Check follows the tree selection. Select a file to check that file, a folder to
+check its contents and descendants, or a vault root to check the entire vault.
+Clear the selection to check all open vaults.
+
+You can select a mix of files, folders, and vaults. MangoSeal groups the results
+by vault and checks each file once. For example, selecting both `Vault1` and
+`Vault1/foo.jpg` produces one result for `Vault1` that includes `foo.jpg`.
+The result lists failed files and damaged branches by path.
+
+## Command-line verification
+
+`mangoseal test` checks one entire sealed vault **without extracting anything**.
+Use the vault's root folder as the target.
 
 ```
 mangoseal test <sealedTree> [--quick]
@@ -62,13 +78,14 @@ vault:
 mango:/Photos> cd Vacation
 mango:/Photos/Vacation> test
   Tested 34 file(s) under /Photos/Vacation: 34 ok, 0 failed.
-mango:/Photos/Vacation> test / --quick       # the whole tree, structural check
+mango:/Photos/Vacation> test / --quick
   Checked 128 file(s) under /: 128 ok, 0 failed.
 ```
 
-Inside `open`, `test` with no argument checks the current folder's subtree; a path checks a subfolder
-(or `/` for the whole tree); `--quick` works the same as on the command line. A clean result means
-*that scope* is clean — the summary names the scope it checked.
+Inside `open`, `test` checks the current folder and its descendants. Use
+`test <folder>` to check a specific folder and its descendants, or `test /` to
+check every open vault. Add `--quick` to run the structural check over the same
+scope. The summary names the scope it checked.
 
 ## Notes
 

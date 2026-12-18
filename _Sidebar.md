@@ -2,9 +2,9 @@
 
 - [Home](Home)
 - [Getting Started](Getting-Started)
-- [Changing a password](Changing-a-Password)
+- [Password changes and key rotation](Changing-a-Password)
 - [Browsing sealed trees](Browsing-Sealed-Trees)
-- [Extracting files](Extracting-Files)
+- [Exporting files](Extracting-Files)
 - [Verifying sealed trees](Verifying-Sealed-Trees)
 - [Download & Install](Download)
 - [Security Model](Security-Model)

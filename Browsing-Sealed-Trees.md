@@ -1,4 +1,36 @@
-# Browsing sealed trees (peek & open)
+# Browsing sealed trees
+
+## Desktop browser
+
+1. Choose **Open** and select one or more sealed vault folders. The unlock dialog
+   opens them as one set for browsing.
+2. Expand folders in the tree or use **Find** (`Ctrl+F`) to search across the open
+   vaults. Use `Enter` for the next match and `Shift+Enter` for the previous match.
+   The breadcrumb shows where the selected item lives.
+3. Use **Check** or **Export** on the selected files, folders, or vaults. Clear
+   the selection to act on all open vaults. Choose **File > Close** (`Ctrl+W`)
+   to lock all open vaults. [Verifying sealed trees](Verifying-Sealed-Trees#desktop-integrity-check).
+
+**File → Seal Folder(s)…** creates vaults in place and opens the new set.
+**Vault → Unseal in Place…** converts the selected vaults back to ordinary
+folders at their existing paths. [Seal a folder](Getting-Started#seal-a-folder),
+[Unseal a folder](Getting-Started#unseal-a-folder).
+
+### Open vaults at startup
+
+Launch the desktop app with one or more sealed folder paths or glob patterns.
+Use `*` or `?` in the folder name to open matching sealed vaults as one set.
+
+```powershell
+.\MangoSeal.Gui.exe "C:\Vaults\Photos" "D:\Vaults\Work Records"
+.\MangoSeal.Gui.exe "C:\Temp\Documents*"
+```
+
+The unlock dialog prompts for a password. Add `--password <value>` to try a
+password at launch. If some vaults use a different password, the dialog prompts
+for the remaining vaults.
+
+## Command-line browsing
 
 `peek` lets you look inside a sealed tree — see the real file and folder names, or search them —
 **without decrypting any file contents and without changing anything on disk**. It needs only the
@@ -106,7 +138,7 @@ Commands:
 | `pwd` | show the current path |
 | `tree [path]` | print the current folder (or a subfolder) as a tree |
 | `find <text>` | search names under the current folder (case-insensitive) |
-| `test [path]` | verify file contents under here — a subfolder, or `/` for the whole tree; add `--quick` for the fast structural check (see [Verifying sealed trees](Verifying-Sealed-Trees)) |
+| `test [folder] [--quick]` | Check the current folder or the specified folder and its descendants. Use `/` for all open vaults. [Verifying sealed trees](Verifying-Sealed-Trees#testing-from-inside-open). |
 | `help` | list the commands |
 | `quit` | leave (also `exit`, `q`, or end-of-input) |
 

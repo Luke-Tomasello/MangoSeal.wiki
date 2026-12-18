@@ -49,8 +49,15 @@ The source is cross-platform (Windows, Linux, macOS). The current release ships 
 
 ### Does it need .NET installed, or any other dependencies?
 
-No. The release is self-contained, and the project has **no NuGet dependencies** — the Argon2
-implementation is compiled in from source.
+The CLI release is self-contained. Building the CLI requires the .NET 8 SDK.
+Building the desktop app also restores Avalonia from NuGet.
+
+### When should I use the desktop app?
+
+Use the desktop app to seal or unseal folders in place, browse and check vaults,
+export copies, and change passwords. Use the command line for scripts and
+command-line batches.
+[Browse sealed trees](Browsing-Sealed-Trees#desktop-browser).
 
 ### How strong is the encryption, and can I make it stronger?
 

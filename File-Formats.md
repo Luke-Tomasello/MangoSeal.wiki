@@ -5,24 +5,36 @@ little-endian unless noted.
 
 ## `mango.db` — per-tree metadata
 
-One file at the root of a sealed tree. It holds the **public** key-derivation inputs — never
-the password or any key.
+One file at the root of a sealed tree. Both versions hold the public
+Argon2id inputs. V2 also stores an authenticated, encrypted copy of the
+vault master key. New seals use v2 by default.
 
 ```
-magic      "MSDB" (4 bytes)
-version    1      (1 byte)
-kdfTag     1      (1 byte)  -> 1 = Argon2id (readers reject anything else)
-saltLen    4 bytes          -> 128
-tweakLen   4 bytes          -> 128
-timeCost   4 bytes          Argon2id passes
-memoryKiB  4 bytes          Argon2id memory, in KiB
-lanes      4 bytes          Argon2id lanes (= threads)
-salt       128 bytes
-tweak      128 bytes
+Common header:
+  magic      "MSDB" (4 bytes)
+  version    1 byte          1 = password-derived key, 2 = wrapped key
+  kdfTag     1 byte          1 = Argon2id
+  saltLen    4 bytes         128 in current writers
+  tweakLen   4 bytes         128 in current writers
+  timeCost   4 bytes         Argon2id passes
+  memoryKiB  4 bytes         Argon2id memory in KiB
+  lanes      4 bytes         Argon2id lanes
+  salt       saltLen bytes
+  tweak      tweakLen bytes
+
+V2 suffix:
+  wrapNonce  12 bytes        random AES-GCM nonce
+  wrappedKey 32 bytes        encrypted random vault master key
+  wrapTag    16 bytes        AES-GCM authentication tag
 ```
 
-`salt` feeds Argon2id; `tweak` separates the name-key from the file-key (see
-[Security Model](Security-Model#key-hierarchy)).
+The v1 record ends after `tweak`. Argon2id directly derives its master key.
+In v2, Argon2id derives the 256-bit key that unlocks the wrapped master key.
+The AEAD authenticates the complete common header as associated data. A fast
+password change writes a fresh salt and nonce, while preserving the vault master
+key and its name-key tweak. Rotation generates fresh encryption keys and rewrites
+the vault. [Security Model](Security-Model#key-hierarchy),
+[Password changes and key rotation](Changing-a-Password).
 
 ## `MS01` — a sealed file
 
